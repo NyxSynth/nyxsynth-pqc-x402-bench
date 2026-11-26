@@ -24,7 +24,10 @@ go test -v -race ./...
 # 2. Run the end-to-end CLI walkthrough
 go run ./cmd/demo
 
-# 3. Run the pure Go 1.27 FIPS 203/204 + x402 benchmarks
+# 3. Start a live local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server (prints ready-to-run curl commands)
+go run ./cmd/server
+
+# 4. Run the pure Go 1.27 FIPS 203/204 + x402 benchmarks
 go test -bench='.' -benchmem ./pqc ./x402
 ```
 
