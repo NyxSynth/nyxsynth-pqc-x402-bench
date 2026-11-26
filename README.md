@@ -27,7 +27,10 @@ go run ./cmd/demo
 # 3. Start a live local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server (prints ready-to-run curl commands)
 go run ./cmd/server
 
-# 4. Run the pure Go 1.27 FIPS 203/204 + x402 benchmarks
+# 4. Verify the live 4-validator public testnet (add -faucet to generate a PQ wallet & drip 25 NYX)
+go run ./cmd/testnet
+
+# 5. Run the pure Go 1.27 FIPS 203/204 + x402 benchmarks
 go test -bench='.' -benchmem ./pqc ./x402
 ```
 
@@ -62,6 +65,8 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 │   ├── mandate.go          # Scoped AgentMandate, kill-switch, HTTP 402 handler, uNYX 70/20/10
 │   └── mandate_test.go     # Over-cap, allowlist, kill-switch & httptest 402->200 verification
 ├── cmd/demo/main.go        # Single-command interactive walkthrough
+├── cmd/server/main.go      # Local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server
+├── cmd/testnet/main.go     # Live public testnet verifier & optional bcp1... faucet client
 ├── docs/engineering-post.md
 └── .github/workflows/ci.yml
 ```
