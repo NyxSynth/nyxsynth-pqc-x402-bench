@@ -79,6 +79,13 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 - **Engineering Deep Dive:** https://nyxsynth.com/blog/post-quantum-x402-settlement/
 - **Live 4-Validator Block Explorer & Faucet:** https://explorer.nyxsynth.com/
 - **Interactive x402 / PQ Wallet / WASM Playground:** https://platform.nyxsynth.com/
+- **Security Policy (Email-Only):** [SECURITY.md](./SECURITY.md) (`contact@nyxsynth.com`)
+
+## Commercial & Enterprise Offerings (Asynchronous / Email-Only)
+
+- **Post-Quantum HTTP 402 + MCP Production Starter Kit (€299):** [Self-Serve Polar.sh Checkout](https://buy.polar.sh/polar_cl_jh5mqk6HqmIYCwd2DfqGBrCRpMvOaqkBitUzS0eipAW)
+- **48-Hour Post-Quantum (FIPS 203/204) & Dependency Risk Report (€490):** [Self-Serve Polar.sh Checkout](https://buy.polar.sh/polar_cl_GCD9sNKh1OXje2SL331ajMEGVLXrQiYlm7RQH1r6vHO)
+- **2-Week Enterprise PQC & Architecture Sprints (€7,500+):** [ofraMesseJ Fixed-Scope Assessments](https://oframessej.com/#assessments) (`contact@nyxsynth.com`)
 
 ## License
 
