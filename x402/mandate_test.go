@@ -132,6 +132,68 @@ func TestHTTP402ChallengeAndSettlement(t *testing.T) {
 	}
 }
 
+func TestTwoVerifierSettlementVsRevocation(t *testing.T) {
+	master, err := pqc.GenerateMLDSA65()
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent, err := pqc.GenerateMLDSA65()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mandate, err := IssueMandate(master, agent, 10*UNYXPerNYX, 5*UNYXPerNYX, []string{"mcp-x402-wasm-prover"}, 200_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	merchantVer := NewVerifier(100_000)
+	chainVer := NewVerifier(100_000)
+	if err := merchantVer.RegisterMandate(mandate); err != nil {
+		t.Fatal(err)
+	}
+	if err := chainVer.RegisterMandate(mandate); err != nil {
+		t.Fatal(err)
+	}
+
+	// Run A: active mandate — merchant verifies off-chain, chain settles once; replay fails.
+	v1, err := SignVoucher(agent, mandate.MandateID, "mcp-x402-wasm-prover", "/v1/prove", 50_000, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := merchantVer.VerifyVoucher(v1); err != nil {
+		t.Fatalf("merchantVer.VerifyVoucher(v1) = %v, want nil", err)
+	}
+	split, err := chainVer.SettleMicroBatch([]*Voucher{v1})
+	if err != nil {
+		t.Fatalf("chainVer.SettleMicroBatch(v1) = %v, want nil", err)
+	}
+	if split.GrossUNYX != 50_000 {
+		t.Fatalf("GrossUNYX = %d, want 50000", split.GrossUNYX)
+	}
+	if _, err := chainVer.SettleMicroBatch([]*Voucher{v1}); err != ErrNonceReplayed {
+		t.Fatalf("duplicate settle err = %v, want ErrNonceReplayed", err)
+	}
+
+	// Run B: revoked before settlement — merchant verifies optimistically, chain revokes, settlement returns ErrMandateRevoked.
+	v2, err := SignVoucher(agent, mandate.MandateID, "mcp-x402-wasm-prover", "/v1/prove", 50_000, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := merchantVer.VerifyVoucher(v2); err != nil {
+		t.Fatalf("merchantVer.VerifyVoucher(v2) = %v, want nil", err)
+	}
+	rev, err := SignRevocation(master, mandate.MandateID, "test_revocation")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := chainVer.ApplyRevocation(rev); err != nil {
+		t.Fatalf("chainVer.ApplyRevocation = %v, want nil", err)
+	}
+	if _, err := chainVer.SettleMicroBatch([]*Voucher{v2}); err != ErrMandateRevoked {
+		t.Fatalf("revoked settle err = %v, want ErrMandateRevoked", err)
+	}
+}
+
 func BenchmarkX402VerifyVoucher(b *testing.B) {
 	master, err := pqc.GenerateMLDSA65()
 	if err != nil {
