@@ -280,24 +280,83 @@ func (ver *Verifier) VerifyVoucher(v *Voucher) error {
 	return nil
 }
 
-// SettleMicroBatch verifies a burst of vouchers to a single recipient and compresses them into
-// one net-delta settlement receipt with exact integer uNYX 70/20/10 fee conservation.
+// SettleMicroBatch verifies a burst of vouchers to a single recipient atomically and compresses them
+// into one net-delta settlement receipt with exact integer uNYX 70/20/10 fee conservation.
+// If any voucher fails verification, no mandate nonce or spend state is mutated.
 func (ver *Verifier) SettleMicroBatch(vouchers []*Voucher) (*SettlementSplit, error) {
 	if len(vouchers) == 0 {
 		return nil, errors.New("x402: empty voucher batch")
 	}
 	recipient := vouchers[0].Recipient
+
+	ver.mu.Lock()
+	defer ver.mu.Unlock()
+
+	type stagedOp struct {
+		st     *mandateState
+		nonce  uint64
+		amount int64
+	}
+	staged := make([]stagedOp, 0, len(vouchers))
+	stagedNonces := make(map[string]map[uint64]struct{})
+	stagedSpend := make(map[string]int64)
+
 	var gross int64
 	h := sha3.New256()
 	for _, v := range vouchers {
 		if v.Recipient != recipient {
 			return nil, errors.New("x402: batch must target a single recipient")
 		}
-		if err := ver.VerifyVoucher(v); err != nil {
-			return nil, err
+		if v.AmountUNYX <= 0 {
+			return nil, errors.New("x402: amount must be positive")
 		}
+		st, ok := ver.mandates[v.MandateID]
+		if !ok {
+			return nil, ErrMandateNotFound
+		}
+		if st.revoked {
+			return nil, ErrMandateRevoked
+		}
+		if ver.currentBlock > st.mandate.ExpiryBlock {
+			return nil, ErrMandateExpired
+		}
+		if !slices.Contains(st.mandate.AllowedRecipients, v.Recipient) {
+			return nil, ErrRecipientBlocked
+		}
+		if v.AmountUNYX > st.mandate.MaxPerTXUNYX {
+			return nil, ErrPerTXCapExceeded
+		}
+		if st.spentUNYX+stagedSpend[v.MandateID]+v.AmountUNYX > st.mandate.MaxTotalUNYX {
+			return nil, ErrTotalCapExceeded
+		}
+		if _, exists := st.usedNonce[v.Nonce]; exists {
+			return nil, ErrNonceReplayed
+		}
+		if mNonces, ok := stagedNonces[v.MandateID]; ok {
+			if _, exists := mNonces[v.Nonce]; exists {
+				return nil, ErrNonceReplayed
+			}
+		} else {
+			stagedNonces[v.MandateID] = make(map[uint64]struct{})
+		}
+		sig, err := base64.StdEncoding.DecodeString(v.AgentSig)
+		if err != nil {
+			return nil, ErrInvalidVoucherSig
+		}
+		if err := pqc.VerifyMLDSA65(st.agentPub, v.signingBytes(), sig); err != nil {
+			return nil, ErrInvalidVoucherSig
+		}
+		stagedNonces[v.MandateID][v.Nonce] = struct{}{}
+		stagedSpend[v.MandateID] += v.AmountUNYX
+		staged = append(staged, stagedOp{st: st, nonce: v.Nonce, amount: v.AmountUNYX})
 		gross += v.AmountUNYX
 		h.Write(v.signingBytes())
+	}
+
+	// Commit atomically only after every voucher in the batch passes.
+	for _, op := range staged {
+		op.st.usedNonce[op.nonce] = struct{}{}
+		op.st.spentUNYX += op.amount
 	}
 
 	totalFee := (gross * ProtocolFeeBps) / 10_000
