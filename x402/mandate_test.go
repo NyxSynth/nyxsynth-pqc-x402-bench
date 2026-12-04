@@ -194,6 +194,47 @@ func TestTwoVerifierSettlementVsRevocation(t *testing.T) {
 	}
 }
 
+func TestSettleMicroBatchAtomicOnError(t *testing.T) {
+	master, err := pqc.GenerateMLDSA65()
+	if err != nil {
+		t.Fatal(err)
+	}
+	agent, err := pqc.GenerateMLDSA65()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ver := NewVerifier(100_000)
+	mandate, err := IssueMandate(master, agent, 100_000, 80_000, []string{"mcp-x402-wasm-prover"}, 200_000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ver.RegisterMandate(mandate); err != nil {
+		t.Fatal(err)
+	}
+
+	// Batch [v1(60k), v2(60k)] exceeds MaxTotalUNYX(100k) on v2; v1's nonce and spend must NOT be committed.
+	v1, err := SignVoucher(agent, mandate.MandateID, "mcp-x402-wasm-prover", "/v1/prove", 60_000, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	v2, err := SignVoucher(agent, mandate.MandateID, "mcp-x402-wasm-prover", "/v1/prove", 60_000, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ver.SettleMicroBatch([]*Voucher{v1, v2}); err != ErrTotalCapExceeded {
+		t.Fatalf("oversized batch err = %v, want ErrTotalCapExceeded", err)
+	}
+
+	// Re-submitting v1 alone must succeed (proving nonce 1 and 60k spend were not mutated on failure).
+	split, err := ver.SettleMicroBatch([]*Voucher{v1})
+	if err != nil {
+		t.Fatalf("v1 alone after rejected batch = %v, want nil", err)
+	}
+	if split.GrossUNYX != 60_000 {
+		t.Fatalf("GrossUNYX = %d, want 60000", split.GrossUNYX)
+	}
+}
+
 func BenchmarkX402VerifyVoucher(b *testing.B) {
 	master, err := pqc.GenerateMLDSA65()
 	if err != nil {
