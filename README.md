@@ -79,13 +79,13 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 - **Engineering Deep Dive:** https://nyxsynth.com/blog/post-quantum-x402-settlement/
 - **Live 4-Validator Block Explorer & Faucet:** https://explorer.nyxsynth.com/
 - **Interactive x402 / PQ Wallet / WASM Playground:** https://platform.nyxsynth.com/
-- **Security Policy (Email-Only):** [SECURITY.md](./SECURITY.md) (`contact@nyxsynth.com`)
+- **Security Policy:** [SECURITY.md](./SECURITY.md)
 
-## Commercial & Enterprise Offerings (Asynchronous / Email-Only)
+## Commercial & Enterprise Offerings (Asynchronous Scoping)
 
 - **Post-Quantum HTTP 402 + MCP Production Starter Kit (€299 / $299):** [Instant Card / Global Checkout](https://buy.polar.sh/polar_cl_jh5mqk6HqmIYCwd2DfqGBrCRpMvOaqkBitUzS0eipAW)
 - **48-Hour Post-Quantum & Crypto-Agility Risk Report (€490 / $490):** [Instant Card / Global Checkout](https://buy.polar.sh/polar_cl_GCD9sNKh1OXje2SL331ajMEGVLXrQiYlm7RQH1r6vHO)
-- **Fixed-Scope Reviews & Sovereign PQC Programs (€2,500 – €999,999.99):** [ofraMesseJ × NyxSynth Architecture Desk](https://platform.nyxsynth.com/oframessej) (`contact@nyxsynth.com`)
+- **Fixed-Scope Reviews & Sovereign PQC Programs:** [ofraMesseJ × NyxSynth Architecture Desk](https://platform.nyxsynth.com/oframessej)
 
 ## License
 
