@@ -83,9 +83,9 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 
 ## Commercial & Enterprise Offerings (Asynchronous / Email-Only)
 
-- **Post-Quantum HTTP 402 + MCP Production Starter Kit (€299):** [Self-Serve Polar.sh Checkout](https://buy.polar.sh/polar_cl_jh5mqk6HqmIYCwd2DfqGBrCRpMvOaqkBitUzS0eipAW)
-- **48-Hour Post-Quantum (FIPS 203/204) & Dependency Risk Report (€490):** [Self-Serve Polar.sh Checkout](https://buy.polar.sh/polar_cl_GCD9sNKh1OXje2SL331ajMEGVLXrQiYlm7RQH1r6vHO)
-- **2-Week Enterprise PQC & Architecture Sprints (€7,500+):** [ofraMesseJ Fixed-Scope Assessments](https://oframessej.com/#assessments) (`contact@nyxsynth.com`)
+- **Post-Quantum HTTP 402 + MCP Production Starter Kit (€299 / $299):** [Instant Card / Global Checkout](https://buy.polar.sh/polar_cl_jh5mqk6HqmIYCwd2DfqGBrCRpMvOaqkBitUzS0eipAW)
+- **48-Hour Post-Quantum & Crypto-Agility Risk Report (€490 / $490):** [Instant Card / Global Checkout](https://buy.polar.sh/polar_cl_GCD9sNKh1OXje2SL331ajMEGVLXrQiYlm7RQH1r6vHO)
+- **Fixed-Scope Reviews & Sovereign PQC Programs (€2,500 – €999,999.99):** [ofraMesseJ × NyxSynth Architecture Desk](https://platform.nyxsynth.com/oframessej) (`contact@nyxsynth.com`)
 
 ## License
 
