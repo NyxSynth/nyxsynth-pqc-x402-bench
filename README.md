@@ -1,5 +1,7 @@
 # NyxSynth (`NYX`) — Standalone Go 1.27 Post-Quantum (`FIPS 203/204`) & HTTP 402 Proof Harness
 
+> **Live Free Tools:** Scan any domain in 1 tap for 2027 PQC & edge readiness on [**NyxGuard**](https://platform.nyxsynth.com/nyxguard) · Try breaking our AI Agent Mandate in [**Agent Arena**](https://platform.nyxsynth.com/arena) · Need a full single-domain 2027 PQC Audit PDF (€49 / $49)? [**Order Instant Audit PDF**](https://buy.polar.sh/polar_cl_yLjFZ83MhYc2rg7tbcLQNmIzGLG5KG3uydK8D2cU1oS)
+
 A tiny, **zero-dependency Go 1.27 standard-library** proof and benchmark repository demonstrating the cryptographic and machine-payment primitives behind **[NyxSynth (NYX)](https://nyxsynth.com/)**:
 
 - **NIST FIPS 204 (`crypto/mldsa`)**: Stateless constant-time `ML-DSA-65` keygen, signing (`3,309 B`), and zero-allocation verification (`1,952 B` public key).
