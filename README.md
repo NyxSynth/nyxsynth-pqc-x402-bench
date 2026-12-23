@@ -1,16 +1,31 @@
-# NyxSynth (`NYX`) — Standalone Go 1.27 Post-Quantum (`FIPS 203/204`) & HTTP 402 Proof Harness
+# NyxSynth (`NYX`): Standalone Go 1.27 Post-Quantum (`FIPS 203/204`) & HTTP 402 Proof Harness
 
-> **Live Free Tools:** Scan any domain in 1 tap for 2027 PQC & edge readiness on [**NyxGuard**](https://platform.nyxsynth.com/nyxguard) · Try breaking our AI Agent Mandate in [**Agent Arena**](https://platform.nyxsynth.com/arena) · Need a full single-domain 2027 PQC Audit PDF (€49 / $49)? [**Order Instant Audit PDF**](https://buy.polar.sh/polar_cl_yLjFZ83MhYc2rg7tbcLQNmIzGLG5KG3uydK8D2cU1oS)
+[![CI](https://github.com/NyxSynth/nyxsynth-pqc-x402-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/NyxSynth/nyxsynth-pqc-x402-bench/actions/workflows/ci.yml)
+![Go 1.27 Zero Deps](https://img.shields.io/badge/Go_1.27-Zero_External_Deps-00ADD8?style=flat&logo=go&logoColor=white)
+![ML-DSA-65 Verify](https://img.shields.io/badge/ML--DSA--65_Verify-0.248ms_%7C_0_allocs-29d398?style=flat)
+[![Live Testnet Block](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fexplorer.nyxsynth.com%2Fapi%2Foverview&query=%24.state.height&label=Live_Testnet_Block&color=2d7dff)](https://explorer.nyxsynth.com/)
+[![Agent Arena](https://img.shields.io/badge/Live_Sandbox-Agent_Arena-f0526c?style=flat)](https://platform.nyxsynth.com/arena)
 
-A tiny, **zero-dependency Go 1.27 standard-library** proof and benchmark repository demonstrating the cryptographic and machine-payment primitives behind **[NyxSynth (NYX)](https://nyxsynth.com/)**:
+A zero-dependency Go 1.27 standard-library proof, benchmark, and public audit repository for **[NyxSynth (`NYX`)](https://nyxsynth.com/)** (the Post-Quantum AI Currency: fixed `1,000,000,000 NYX` Mainnet cap, `0%` inflation, `9`-decimal pure `int64` `nNYX`, deterministic `70/20/10` fee split):
 
-- **NIST FIPS 204 (`crypto/mldsa`)**: Stateless constant-time `ML-DSA-65` keygen, signing (`3,309 B`), and zero-allocation verification (`1,952 B` public key).
-- **NIST FIPS 203 (`crypto/mlkem`)**: End-to-end `ML-KEM-768` key encapsulation round-trip (`1,184 B` ek / `1,088 B` ct / `32 B` shared secret).
-- **Key-Committing AES-256-GCM (`GCM2`)**: Domain-separated SHA3-256 key-commitment tag verified in constant time before AEAD decryption.
-- **Scoped AI Agent Mandates (`AgentMandate`)**: Offline master `ML-DSA-65` treasury key delegating hard per-TX caps, cumulative spend caps, recipient allowlists, expiry heights, and **instant master-key kill-switch revocation**.
-- **Native HTTP 402 (`x402`) Micro-Batching**: Real `net/http` `402 Payment Required` challenge/voucher handler + net-delta voucher compression (`16,545 B` raw 5-voucher signatures → `3,405 B` net commit) with exact integer `uNYX` (`1e-6`) `70/20/10` fee conservation.
+- **NIST FIPS 204 (`crypto/mldsa`):** Stateless constant-time `ML-DSA-65` keygen, signing (`3,309 B`), and zero-allocation verification (`1,952 B` public key).
+- **NIST FIPS 203 (`crypto/mlkem`):** End-to-end `ML-KEM-768` key encapsulation round-trip (`1,184 B` ek / `1,088 B` ct / `32 B` shared secret).
+- **Key-Committing AES-256-GCM (`GCM2`):** Domain-separated SHA3-256 key-commitment tag verified in constant time before AEAD decryption.
+- **Scoped AI Agent Mandates (`AgentMandate`):** Offline master `ML-DSA-65` treasury key delegating hard per-TX caps, cumulative spend caps, recipient allowlists, expiry heights, and instant master-key kill-switch revocation.
+- **Native HTTP 402 (`x402`) Micro-Batching:** Real `net/http` `402 Payment Required` challenge/voucher handler plus net-delta voucher compression (`16,545 B` raw 5-voucher signatures to `3,405 B` net commit) with exact integer `70/20/10` fee conservation.
+- **Public Audit Surface (`audit-surface/`):** Full production Go 1.27 PQC sidecar (`828 LOC`, `CGO_ENABLED=0`) and TLA+ 2-phase BFT formal safety specification (`175 LOC`, `12,192` states verified).
 
-> **Scope Note:** This public repository isolates the verifiable post-quantum cryptography and HTTP 402 mandate/settlement logic using pure Go 1.27 stdlib (zero external packages in `go.mod`). NyxSynth's core BFT consensus engine, TLA+ safety proofs, Kuramoto Torpor scheduler, and SymbioticVM node remain in our private repository. Our live 4-validator cluster currently operates in **Public Testnet** mode (`MainnetLaunchGate` governs value-bearing Mainnet).
+> **Status Note:** This MIT repository isolates the verifiable post-quantum cryptography, HTTP 402 mandate/settlement logic, and core audit surface using pure Go 1.27 stdlib (zero external packages in `go.mod`). Our live 4-validator cluster currently operates in **Public Testnet** mode (`2.55M+` blocks, zero monetary value); value-bearing Mainnet remains gated by `MainnetLaunchGate` until independent external audits and multi-operator soak tests pass.
+
+---
+
+## 3-Line Go 1.27 Post-Quantum HTTP 402 Verifier
+
+```go
+ver := x402.NewVerifier(currentBlock)
+_ = ver.RegisterMandate(mandate) // verifies offline master FIPS 204 ML-DSA-65 signature
+http.Handle("/v1/inference", x402.NewHTTP402Handler(ver, computeAgentAddr, "/v1/inference", 5_000, aiHandler))
+```
 
 ---
 
@@ -26,10 +41,10 @@ go test -v -race ./...
 # 2. Run the end-to-end CLI walkthrough
 go run ./cmd/demo
 
-# 3. Start a live local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server (prints ready-to-run curl commands)
+# 3. Start a live local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server
 go run ./cmd/server
 
-# 4. Verify the live 4-validator public testnet (add -faucet to generate a PQ wallet & drip 25 NYX)
+# 4. Verify the live 4-validator public testnet (add -faucet to generate a PQ wallet & drip 25 testnet NYX)
 go run ./cmd/testnet
 
 # 5. Run the pure Go 1.27 FIPS 203/204 + x402 benchmarks
@@ -51,7 +66,7 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 | `BenchmarkMLDSA65Keygen` | `415,351 ns/op` | **0.415 ms** | `9` | FIPS 204 `1,952 B` public key |
 | `BenchmarkMLDSA65Sign` | `863,554 ns/op` | **0.864 ms** | `2` | FIPS 204 `3,309 B` signature |
 
-*(In our production Python 3.12 stdlib ↔ Go 1.27 persistent IPC sidecar architecture, adding local pipe framing yields `0.371 ms` p50 for `ML-DSA-65 Verify` and `0.612 ms` p50 for `ML-KEM-768 Round-Trip` — see our full write-up below.)*
+*(In our production Python 3.12 stdlib + Go 1.27 persistent IPC sidecar architecture, adding local pipe framing yields `0.371 ms` p50 for `ML-DSA-65 Verify` and `0.612 ms` p50 for `ML-KEM-768 Round-Trip`.)*
 
 ---
 
@@ -59,12 +74,13 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 
 ```text
 .
-├── go.mod                  # go 1.27 — zero third-party require lines
+├── go.mod                  # go 1.27 (zero third-party require lines)
+├── audit-surface/          # Production Go 1.27 PQC sidecar (828 LOC) + TLA+ BFT spec (175 LOC)
 ├── pqc/
 │   ├── pqc.go              # FIPS 204 ML-DSA-65, FIPS 203 ML-KEM-768, GCM2 AEAD
 │   └── pqc_test.go         # Unit tests + Go testing.B benchmarks
 ├── x402/
-│   ├── mandate.go          # Scoped AgentMandate, kill-switch, HTTP 402 handler, uNYX 70/20/10
+│   ├── mandate.go          # Scoped AgentMandate, kill-switch, HTTP 402 handler, 70/20/10 split
 │   └── mandate_test.go     # Over-cap, allowlist, kill-switch & httptest 402->200 verification
 ├── cmd/demo/main.go        # Single-command interactive walkthrough
 ├── cmd/server/main.go      # Local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server
@@ -75,20 +91,16 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 
 ---
 
-## Live Public Testnet & Documentation
+## Live Public Testnet & Companion Repos (Zero Signup)
 
-- **Architecture, 35s Live Demo & Benchmarks:** https://nyxsynth.com/architecture/
-- **Engineering Deep Dive:** https://nyxsynth.com/blog/post-quantum-x402-settlement/
-- **Live 4-Validator Block Explorer & Faucet:** https://explorer.nyxsynth.com/
-- **Interactive x402 / PQ Wallet / WASM Playground:** https://platform.nyxsynth.com/
+- **Live 4-Validator Explorer & Monetary Policy JSON:** https://explorer.nyxsynth.com/ · https://explorer.nyxsynth.com/api/monetary-policy
+- **3-Line Python HTTP 402 SDK, 10s Live Demo & MCP Server:** https://github.com/NyxSynth/nyxsynth-mcp
+- **Testnet-v2 External Validator Kit (Docker Compose):** https://github.com/NyxSynth/testnet-validators
+- **Agent Arena (Break a Live Spend Cap & Kill-Switch):** https://platform.nyxsynth.com/arena
+- **NyxGuard (Free 1-Tap 2027 PQC Edge Scanner):** https://platform.nyxsynth.com/nyxguard
+- **Architecture & 35s Walkthrough:** https://nyxsynth.com/architecture/
 - **Security Policy:** [SECURITY.md](./SECURITY.md)
-
-## Commercial & Enterprise Offerings (Asynchronous Scoping)
-
-- **Post-Quantum HTTP 402 + MCP Production Starter Kit (€299 / $299):** [Instant Card / Global Checkout](https://buy.polar.sh/polar_cl_jh5mqk6HqmIYCwd2DfqGBrCRpMvOaqkBitUzS0eipAW)
-- **48-Hour Post-Quantum & Crypto-Agility Risk Report (€490 / $490):** [Instant Card / Global Checkout](https://buy.polar.sh/polar_cl_GCD9sNKh1OXje2SL331ajMEGVLXrQiYlm7RQH1r6vHO)
-- **Fixed-Scope Reviews & Sovereign PQC Programs:** [ofraMesseJ × NyxSynth Architecture Desk](https://platform.nyxsynth.com/oframessej)
 
 ## License
 
-MIT — Copyright © 2026 NyxSynth (ofraMesseJ).
+MIT. Copyright (c) 2026 NyxSynth (ofraMesseJ).
