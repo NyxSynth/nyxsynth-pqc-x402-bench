@@ -1,6 +1,7 @@
 # NyxSynth (`NYX`): Standalone Go 1.27 Post-Quantum (`FIPS 203/204`) & HTTP 402 Proof Harness
 
 [![CI](https://github.com/NyxSynth/nyxsynth-pqc-x402-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/NyxSynth/nyxsynth-pqc-x402-bench/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/NyxSynth/nyxsynth-pqc-x402-bench.svg)](https://pkg.go.dev/github.com/NyxSynth/nyxsynth-pqc-x402-bench)
 ![Go 1.27 Zero Deps](https://img.shields.io/badge/Go_1.27-Zero_External_Deps-00ADD8?style=flat&logo=go&logoColor=white)
 ![ML-DSA-65 Verify](https://img.shields.io/badge/ML--DSA--65_Verify-0.248ms_%7C_0_allocs-29d398?style=flat)
 [![Live Testnet Block](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fexplorer.nyxsynth.com%2Fapi%2Foverview&query=%24.state.height&label=Live_Testnet_Block&color=2d7dff)](https://explorer.nyxsynth.com/)
