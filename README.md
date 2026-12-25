@@ -105,3 +105,7 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 ## License
 
 MIT. Copyright (c) 2026 NyxSynth (ofraMesseJ).
+
+## Machine-Readable Context
+- `llms.txt`: https://platform.nyxsynth.com/llms.txt
+- Python SDK & MCP Server (PyPI, zero dependencies): `pip install nyxsynth-mcp` (https://pypi.org/project/nyxsynth-mcp/)
