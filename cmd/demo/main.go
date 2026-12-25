@@ -40,6 +40,9 @@ func main() {
 		len(kem.EncapsulationKey), len(kem.Ciphertext), (time.Since(tKem) / kemRuns).Round(time.Microsecond), kemRuns)
 
 	ver := x402.NewVerifier(100_000)
+	if err := ver.FundAccount(master.Address, 100*x402.UNYXPerNYX); err != nil {
+		log.Fatal(err)
+	}
 	mandate, err := x402.IssueMandate(
 		master,
 		agent,
