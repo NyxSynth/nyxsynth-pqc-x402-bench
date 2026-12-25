@@ -109,3 +109,11 @@ MIT. Copyright (c) 2026 NyxSynth (ofraMesseJ).
 ## Machine-Readable Context
 - `llms.txt`: https://platform.nyxsynth.com/llms.txt
 - Python SDK & MCP Server (PyPI, zero dependencies): `pip install nyxsynth-mcp` (https://pypi.org/project/nyxsynth-mcp/)
+
+## Python HTTP 402 SDK & Machine Discovery
+
+- **Python SDK + MCP Server (`v0.2.9` on PyPI, zero external dependencies, thread-safe SQLite WAL):** `pip install nyxsynth-mcp && nyxsynth-mcp --demo`
+- **Interactive Browser Sandbox (SQLite WAL Crash Recovery + Red-Team):** `https://platform.nyxsynth.com/arena`
+- **x402 Discovery Manifest:** `https://platform.nyxsynth.com/.well-known/x402`
+- **Google A2A Agent Card:** `https://platform.nyxsynth.com/.well-known/agent-card.json`
+- **LLM Context:** `https://platform.nyxsynth.com/llms.txt`
