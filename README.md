@@ -13,6 +13,8 @@ A zero-dependency Go 1.27 standard-library proof, benchmark, and public audit re
 - **NIST FIPS 203 (`crypto/mlkem`):** End-to-end `ML-KEM-768` key encapsulation round-trip (`1,184 B` ek / `1,088 B` ct / `32 B` shared secret).
 - **Key-Committing AES-256-GCM (`GCM2`):** Domain-separated SHA3-256 key-commitment tag verified in constant time before AEAD decryption.
 - **Scoped AI Agent Mandates (`AgentMandate`):** Offline master `ML-DSA-65` treasury key delegating hard per-TX caps, cumulative spend caps, recipient allowlists, expiry heights, and instant master-key kill-switch revocation.
+- **1-Line `net/http` Server Middleware & Rail-Agnostic Client `SpendGuard` (`v0.4.0`):** Standard `x402.Middleware` / `x402.RequirePayment` (`net/http`, `chi`, `gorilla/mux`) plus `x402.SpendGuard` and `x402.NewGuardedRoundTripper` protecting real USD, EUR, USDC, Stripe, or OpenAI API spend today with crash-safe persistence, 3-state reconciliation, append-only kill-switch audit logs, and a 1-line `SwitchRail("nyx", "NYX")` upgrade path.
+- **Frozen Cross-Language Test Vectors (`vectors/v1_cross_language_vectors.json`):** Immutable hex vectors for `NYX-MANDATE-ID-V2`, `NYX-X402-VOUCHER-V2`, `NYX-AGENT-MANDATE-REVOKE-V2`, 128-bit `70/20/10` fee conservation, and 9-decimal nanounit parsing verified identically in Go, Python, and TypeScript.
 - **Native HTTP 402 (`x402`) Micro-Batching:** Real `net/http` `402 Payment Required` challenge/voucher handler plus net-delta voucher compression (`16,545 B` raw 5-voucher signatures to `3,405 B` net commit) with exact integer `70/20/10` fee conservation.
 - **Public Audit Surface (`audit-surface/`):** Full production Go 1.27 PQC sidecar (`828 LOC`, `CGO_ENABLED=0`) and TLA+ 2-phase BFT formal safety specification (`175 LOC`, `12,192` states verified).
 
@@ -20,12 +22,21 @@ A zero-dependency Go 1.27 standard-library proof, benchmark, and public audit re
 
 ---
 
-## 3-Line Go 1.27 Post-Quantum HTTP 402 Verifier
+## 1-Line Go `net/http` Middleware & Rail-Agnostic `SpendGuard` (`v0.4.0`)
 
 ```go
-ver := x402.NewVerifier(currentBlock)
-_ = ver.RegisterMandate(mandate) // verifies offline master FIPS 204 ML-DSA-65 signature
-http.Handle("/v1/inference", x402.NewHTTP402Handler(ver, computeAgentAddr, "/v1/inference", 5_000, aiHandler))
+// 1. Server side: drop-in net/http / chi / gorilla/mux HTTP 402 paywall
+mux.Handle("/v1/inference", x402.RequirePayment(ver, x402.MiddlewareConfig{
+    Recipient: computeAgentAddr,
+    PriceUNYX: 5_000,
+}, aiHandler))
+
+// 2. Client side: protect real USD/USDC/OpenAI/Stripe API calls today, flip to NYX later
+guard, _ := x402.NewSpendGuard(x402.SpendGuardConfig{
+    Rail: "usd", Currency: "USD", MaxTotal: "25.00", MaxPerCall: "2.00",
+    Allowlist: []string{"api.openai.com"}, StatePath: "guard.json",
+})
+client := &http.Client{Transport: x402.NewGuardedRoundTripper(guard, nil, "0.50", nil)}
 ```
 
 ---
@@ -82,7 +93,12 @@ Measured directly on `windows/amd64` (`AMD Ryzen 5 7520U`, Go `1.27.3`, zero ext
 │   └── pqc_test.go         # Unit tests + Go testing.B benchmarks
 ├── x402/
 │   ├── mandate.go          # Scoped AgentMandate, kill-switch, HTTP 402 handler, 70/20/10 split
-│   └── mandate_test.go     # Over-cap, allowlist, kill-switch & httptest 402->200 verification
+│   ├── mandate_test.go     # Over-cap, allowlist, kill-switch & httptest 402->200 verification
+│   ├── guard.go            # 1-line net/http Middleware, rail-agnostic SpendGuard & GuardedRoundTripper
+│   ├── guard_test.go       # Live httptest 200/422/504, crash persistence & kill-switch tests
+│   └── vectors_test.go     # Frozen cross-language hex vector verifier
+├── vectors/
+│   └── v1_cross_language_vectors.json # Versioned immutable hex vectors (Go/Python/TypeScript)
 ├── cmd/demo/main.go        # Single-command interactive walkthrough
 ├── cmd/server/main.go      # Local HTTP 402 -> ML-DSA-65 voucher -> HTTP 200 server
 ├── cmd/testnet/main.go     # Live public testnet verifier & optional bcp1... faucet client
@@ -112,7 +128,7 @@ MIT. Copyright (c) 2026 NyxSynth (ofraMesseJ).
 
 ## Python HTTP 402 SDK & Machine Discovery
 
-- **Python SDK + MCP Server (`v0.3.0` on PyPI, zero external dependencies, thread-safe SQLite WAL):** `pip install nyxsynth-mcp && nyxsynth-mcp --demo`
+- **Python SDK + MCP Server (`v0.4.0` on PyPI, zero external dependencies, thread-safe SQLite WAL, FastAPI / LangGraph / CrewAI adapters):** `pip install nyxsynth-mcp && nyxsynth-mcp --demo`
 - **Interactive Browser Sandbox (SQLite WAL Crash Recovery + Red-Team):** `https://platform.nyxsynth.com/arena`
 - **x402 Discovery Manifest:** `https://platform.nyxsynth.com/.well-known/x402`
 - **Google A2A Agent Card:** `https://platform.nyxsynth.com/.well-known/agent-card.json`
